@@ -11,7 +11,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Button, Dialog, Input, Select } from "@/components/ui";
 import { errorText, team, useTeam } from "@/lib/team/store";
 import type { SettingsPatch } from "@/lib/team/types";
-import { API_BASE } from "@/lib/team/transport";
+import { API_LABEL } from "@/lib/team/transport";
 
 function Row({ label, hint, error, children }: { label: string; hint?: ReactNode; error?: string | null; children: ReactNode }) {
   return (
@@ -170,7 +170,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
           </Row>
 
           <p className="pt-3 font-mono text-10 leading-[15px] text-faint">
-            {demo ? "sample backend" : API_BASE}
+            {demo ? "sample backend" : API_LABEL}
             {version ? ` · version ${version}` : ""}
             {workspace ? ` · workspace ${workspace}` : ""}
           </p>

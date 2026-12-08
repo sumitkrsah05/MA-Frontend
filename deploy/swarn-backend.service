@@ -1,0 +1,18 @@
+# systemd unit for the Swarn backend. Copy to /etc/systemd/system/, replace
+# YOUR_USER and the paths if you cloned somewhere else, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now swarn-backend
+[Unit]
+Description=Swarn team backend (swarn web)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=YOUR_USER
+WorkingDirectory=/opt/swarn/multi-agent-integrated
+# bound to loopback: only the proxy on this VM can reach it
+ExecStart=/opt/swarn/multi-agent-integrated/.venv/bin/swarn web --no-open --host 127.0.0.1 --port 8765
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

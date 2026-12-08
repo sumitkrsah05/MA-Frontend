@@ -2,29 +2,21 @@
 
 encode gzip
 
-# the API and its live websocket
-handle /api/* {
-	reverse_proxy api:8000
-}
-handle /ws/* {
-	reverse_proxy api:8000
-}
-# FastAPI's interactive docs (linked from the app bar's ⋮ menu)
-handle /docs* {
-	reverse_proxy api:8000
-}
-handle /openapi.json {
-	reverse_proxy api:8000
+# the backend: its REST API and its live websocket
+@backend path /api/* /ws
+handle @backend {
+	reverse_proxy {$BACKEND}
 }
 
-# everything else is the Next.js app
+# everything else is the web app
 handle {
-	reverse_proxy web:3000
+	reverse_proxy {$WEB}
 }
 
-# Optional: protect the whole site with a password. Generate the hash with
+# Optional: ask for a password before anything loads. The backend has no login
+# of its own, and approving a card runs code on this VM. Make the hash with
 #   docker run --rm caddy:2-alpine caddy hash-password --plaintext 'your-password'
-# then uncomment:
+# then uncomment and restart the proxy (docker compose restart proxy):
 # basic_auth {
 # 	swarn <paste-the-hash-here>
 # }

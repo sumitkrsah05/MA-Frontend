@@ -7,8 +7,16 @@
 
 import type { Frame, UploadResult } from "./types";
 
+/**
+ * The backend's address. Empty (or "/") means "the address this page was
+ * served from": a deployment that puts the app and the backend behind one
+ * proxy needs no address baked into the build.
+ */
 export const API_BASE = (process.env.NEXT_PUBLIC_SWARN_API ?? "http://127.0.0.1:8765").replace(/\/+$/, "");
-export const WS_URL = API_BASE.replace(/^http/i, "ws") + "/ws";
+/** The address in words, for the screens that name it. */
+export const API_LABEL = API_BASE || "this site's own address";
+/** Read when the socket opens: a same-origin build only knows its host in the browser. */
+export const wsUrl = () => (API_BASE || window.location.origin).replace(/^http/i, "ws") + "/ws";
 
 /** `{ "detail": "<sentence>" }` from the server, or status 0 when nothing answered. */
 export class TeamApiError extends Error {
@@ -60,7 +68,7 @@ export const httpTransport: Transport = {
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
     } catch {
-      throw new TeamApiError(0, `Nothing answered at ${API_BASE}.`);
+      throw new TeamApiError(0, `Nothing answered at ${API_LABEL}.`);
     }
     if (!res.ok) throw await parseError(res);
     if (res.status === 204) return undefined as T;
@@ -74,7 +82,7 @@ export const httpTransport: Transport = {
     try {
       res = await fetch(`${API_BASE}/api/upload${batch ? `?batch=${encodeURIComponent(batch)}` : ""}`, { method: "POST", body: form });
     } catch {
-      throw new TeamApiError(0, `Nothing answered at ${API_BASE}.`);
+      throw new TeamApiError(0, `Nothing answered at ${API_LABEL}.`);
     }
     if (!res.ok) throw await parseError(res);
     return (await res.json()) as UploadResult;
@@ -89,7 +97,7 @@ export const httpTransport: Transport = {
     try {
       res = await fetch(`${API_BASE}/api/workspace/file?path=${encodeURIComponent(path)}`, { cache: "no-store" });
     } catch {
-      throw new TeamApiError(0, `Nothing answered at ${API_BASE}.`);
+      throw new TeamApiError(0, `Nothing answered at ${API_LABEL}.`);
     }
     if (!res.ok) throw await parseError(res);
     return res.text();
@@ -106,7 +114,7 @@ export const httpTransport: Transport = {
       if (closed) return;
       onStatus(everOpen ? "reconnecting" : "connecting");
       try {
-        ws = new WebSocket(WS_URL);
+        ws = new WebSocket(wsUrl());
       } catch {
         timer = setTimeout(open, retry);
         retry = Math.min(retry * 2, 15_000);

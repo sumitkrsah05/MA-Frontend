@@ -14,7 +14,7 @@ import { AlertIcon, Button, CopyButton, FOCUS, IconButton, LayersIcon, MenuIcon,
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useToast } from "@/components/toast";
 import { errorText, pendingList, team, useTeam, workingRunOf } from "@/lib/team/store";
-import { API_BASE } from "@/lib/team/transport";
+import { API_LABEL } from "@/lib/team/transport";
 import { cardNeed } from "./cards";
 import { ChromeProvider, useChrome } from "./chrome";
 import { FileReaderProvider } from "./file-reader";
@@ -49,7 +49,7 @@ function ConnDot() {
   const label = demo ? "sample data" : conn === "live" ? "live" : conn === "connecting" ? "connecting…" : "reconnecting…";
   const dot = demo ? "bg-ask" : conn === "live" ? "bg-ok" : "bg-warn";
   return (
-    <span className="inline-flex items-center gap-1.5 font-mono text-11 text-muted" role="status" aria-label={`Connection: ${label}`} title={demo ? "The built-in sample backend is answering. No model is called." : conn === "live" ? `Connected to ${API_BASE}` : `The live feed dropped; reconnecting to ${API_BASE}`}>
+    <span className="inline-flex items-center gap-1.5 font-mono text-11 text-muted" role="status" aria-label={`Connection: ${label}`} title={demo ? "The built-in sample backend is answering. No model is called." : conn === "live" ? `Connected to ${API_LABEL}` : `The live feed dropped; reconnecting to ${API_LABEL}`}>
       <span className="relative flex h-2 w-2" aria-hidden>
         {conn === "live" && !demo && <span className="absolute inset-0 rounded-full bg-ok animate-ping-soft motion-reduce:animate-none" />}
         <span className={`relative h-2 w-2 rounded-full ${dot}`} />
@@ -193,7 +193,7 @@ function Offline() {
         </span>
         <h1 className="mt-3 text-18 font-semibold text-fg">The backend is not answering</h1>
         <p className="mt-1.5 text-13 leading-[19px] text-muted">
-          Nothing responded at <code className="rounded-chip bg-raised px-1 py-0.5 font-mono text-12 text-fg">{API_BASE}</code>. The team runs on your machine, so it has to be started first.
+          Nothing responded at <code className="rounded-chip bg-raised px-1 py-0.5 font-mono text-12 text-fg">{API_LABEL}</code>. The team runs on your machine, so it has to be started first.
         </p>
         <div className="mt-4">
           <div className="mb-1 text-10 font-semibold uppercase tracking-wide text-faint">Start it</div>

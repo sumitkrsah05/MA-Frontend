@@ -1,11 +1,15 @@
 # syntax=docker/dockerfile:1
-# Production image for the swarn dashboard (Next.js standalone server on :3000).
+# Production image for the Swarn team web app (Next.js standalone server on :3000).
 #
-#   docker build --build-arg NEXT_PUBLIC_SWARN_API=http://api-host:8000 -t swarn-frontend .
-#   docker run -p 3000:3000 swarn-frontend
+#   docker build -t swarn-web .
+#   docker run -p 3000:3000 swarn-web
 #
-# NEXT_PUBLIC_* values are inlined at build time, so pass the API base as a
-# build argument; changing it later requires a rebuild.
+# NEXT_PUBLIC_SWARN_API is the backend's address as the BROWSER reaches it, and
+# it is inlined at build time (changing it means a rebuild). The default, empty,
+# means "the same address the page was served from": use it behind a proxy that
+# sends /api and /ws to the backend (deploy/). To call a backend on another
+# address directly, pass --build-arg NEXT_PUBLIC_SWARN_API=http://host:8765 and
+# allow the app's origin in the backend's SWARN_CORS_ORIGINS.
 
 FROM node:22-alpine AS deps
 WORKDIR /app
@@ -14,7 +18,7 @@ RUN npm ci
 
 FROM node:22-alpine AS build
 WORKDIR /app
-ARG NEXT_PUBLIC_SWARN_API=http://localhost:8000
+ARG NEXT_PUBLIC_SWARN_API=
 ENV NEXT_PUBLIC_SWARN_API=$NEXT_PUBLIC_SWARN_API
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules

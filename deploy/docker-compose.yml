@@ -1,62 +1,49 @@
-# swarn on one VM: the API (agent2) and the web app (swarn-frontend).
+# Swarn on one VM: the web app (this repo) and a proxy in front of it and the
+# backend. People open http://<vm-ip>/ ; the proxy sends /api and /ws to the
+# backend and everything else to the web app, so the browser sees one address.
 #
-# Expected layout on the machine (two sibling checkouts):
-#   <root>/agent2/            ← backend, built from ../../agent2
-#   <root>/swarn-frontend/    ← frontend, built from ..
+#   browser ──► proxy :80 ──┬─► web      127.0.0.1:3000  (this compose file)
+#                           └─► backend  127.0.0.1:8765  (swarn web, on the VM itself)
+#
+# The backend is NOT started here. It runs on the VM (see README.md, step 3),
+# bound to 127.0.0.1, so it is reachable only through the proxy.
 #
 # Usage (from this folder):
-#   cp .env.example .env         # PUBLIC_HOST, ports
-#   cp api.env.example api.env   # model endpoint + keys
-#   mkdir -p data/{workspace,sessions,runs,knowledge,aide-runs} && sudo chown -R 1000:1000 data
+#   cp .env.example .env      # only if you need to change a port
 #   docker compose up -d --build
-#
-# The browser talks to BOTH services directly (web on WEB_PORT, API on
-# API_PORT), so PUBLIC_HOST must be the address users type in the browser.
-# For one origin + HTTPS use docker-compose.proxy.yml as an override.
 
 name: swarn
 
 services:
-  api:
-    build:
-      context: ../../agent2
-      dockerfile: Dockerfile
-    image: swarn-api:latest
-    restart: unless-stopped
-    env_file:
-      - api.env
-    environment:
-      # the origins the browser loads the web app from
-      SWARN_CORS_ORIGINS: "http://${PUBLIC_HOST:?set PUBLIC_HOST in deploy/.env}:${WEB_PORT:-3000},http://localhost:${WEB_PORT:-3000}"
-      # generated code runs inside the api container; see the guide for the
-      # Docker-in-Docker alternative
-      SWARN_SANDBOX: ${SWARN_SANDBOX:-subprocess}
-    volumes:
-      - ./data/workspace:/app/workspace
-      - ./data/sessions:/app/sessions
-      - ./data/runs:/app/runs
-      - ./data/knowledge:/app/knowledge
-      - ./data/aide-runs:/app/agent/runs
-    ports:
-      - "${API_PORT:-8000}:8000"
-    healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/jobs"]
-      interval: 30s
-      timeout: 5s
-      start_period: 40s
-      retries: 3
-
   web:
     build:
       context: ..
       dockerfile: Dockerfile
       args:
-        # inlined at build time: rebuild the web image if PUBLIC_HOST changes
-        NEXT_PUBLIC_SWARN_API: "http://${PUBLIC_HOST:?set PUBLIC_HOST in deploy/.env}:${API_PORT:-8000}"
+        # empty = the backend is at the address the page was served from
+        NEXT_PUBLIC_SWARN_API: ""
     image: swarn-web:latest
     restart: unless-stopped
+    # published on the VM's loopback only: the proxy is the way in
     ports:
-      - "${WEB_PORT:-3000}:3000"
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    # on the VM's own network, so it can reach the backend on 127.0.0.1
+    network_mode: host
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      WEB: 127.0.0.1:${WEB_PORT:-3000}
+      BACKEND: 127.0.0.1:${BACKEND_PORT:-8765}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
     depends_on:
-      api:
-        condition: service_healthy
+      - web
+
+volumes:
+  caddy_data:
+  caddy_config:
