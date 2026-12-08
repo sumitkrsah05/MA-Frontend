@@ -1,0 +1,1285 @@
+@import "tailwindcss";
+
+/*
+ * Theme tokens. Light is the default; dark applies when
+ * <html data-theme="dark"> is set (see lib/theme.ts) or, with no stored
+ * choice, when the OS prefers dark. Tailwind utilities (bg-panel, text-fg,
+ * bg-user-tint…) read these through the @theme block below, so every screen
+ * follows.
+ *
+ * Semantic colour roles (docs/guide.md §2.7):
+ *   accent (blue)   data, lineage, selection, CTAs
+ *   user   (orange) the user's words, derived columns
+ *   report (purple) reports
+ *   ask    (amber)  unread items, the agent asking a question
+ *   grey            history, text
+ */
+:root,
+:root[data-theme="light"] {
+  --background: #f7f7f8;
+  --foreground: #272727;
+  --c-bg: #f7f7f8;
+  --c-panel: #ffffff;
+  --c-raised: #f4f4f5;
+  --c-hover: #f0f0f2;
+  --c-edge: rgba(0, 0, 0, 0.12);
+  --c-edge-soft: rgba(0, 0, 0, 0.07);
+  --c-fg: #272727;
+  --c-muted: #5c5c63;
+  --c-faint: #63636b;
+  --c-accent: #0f6cbd;
+  --c-on-accent: #ffffff;
+  --c-user: #c85a17;
+  --c-report: #7a5bb5;
+  --c-ask: #b7791f;
+  --c-ok: #0f9d58;
+  --c-warn: #e8822a;
+  --c-err: #dc2626;
+  --c-violet: #7a5bb5;
+  --c-code-bg: #fafafa;
+  --c-scroll: rgba(0, 0, 0, 0.28);
+  --sh-hair: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --sh-card: 0 2px 4px rgba(0, 0, 0, 0.08);
+  --sh-pop: 0 2px 8px rgba(0, 0, 0, 0.12);
+  --sh-composer: 0 1px 6px rgba(32, 33, 36, 0.1), 0 1px 2px rgba(32, 33, 36, 0.06);
+  --sh-lift: 0 3px 10px rgba(0, 0, 0, 0.1);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --background: #0f1012;
+  --foreground: #e6e6e9;
+  --c-bg: #0f1012;
+  --c-panel: #17181b;
+  --c-raised: #1f2024;
+  --c-hover: #24252a;
+  --c-edge: rgba(255, 255, 255, 0.1);
+  --c-edge-soft: rgba(255, 255, 255, 0.06);
+  --c-fg: #e6e6e9;
+  --c-muted: #a0a0a8;
+  --c-faint: #8e8f98;
+  --c-accent: #4aa3f0;
+  --c-on-accent: #10121a;
+  --c-user: #f08a4b;
+  --c-report: #a98be6;
+  --c-ask: #f0b94b;
+  --c-ok: #34c37a;
+  --c-warn: #f0a04b;
+  --c-err: #f26b6b;
+  --c-violet: #a98be6;
+  --c-code-bg: #131417;
+  --c-scroll: rgba(255, 255, 255, 0.22);
+  /* dark mode uses borders instead of shadows */
+  --sh-hair: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --sh-card: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --sh-pop: 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --sh-composer: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --sh-lift: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #0f1012;
+    --foreground: #e6e6e9;
+    --c-bg: #0f1012;
+    --c-panel: #17181b;
+    --c-raised: #1f2024;
+    --c-hover: #24252a;
+    --c-edge: rgba(255, 255, 255, 0.1);
+    --c-edge-soft: rgba(255, 255, 255, 0.06);
+    --c-fg: #e6e6e9;
+    --c-muted: #a0a0a8;
+    --c-faint: #8e8f98;
+    --c-accent: #4aa3f0;
+    --c-on-accent: #10121a;
+    --c-user: #f08a4b;
+    --c-report: #a98be6;
+    --c-ask: #f0b94b;
+    --c-ok: #34c37a;
+    --c-warn: #f0a04b;
+    --c-err: #f26b6b;
+    --c-violet: #a98be6;
+    --c-code-bg: #131417;
+    --c-scroll: rgba(255, 255, 255, 0.22);
+    --sh-hair: 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --sh-card: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --sh-pop: 0 0 0 1px rgba(255, 255, 255, 0.12);
+    --sh-composer: 0 0 0 1px rgba(255, 255, 255, 0.1);
+    --sh-lift: 0 0 0 1px rgba(255, 255, 255, 0.14);
+    color-scheme: dark;
+  }
+}
+
+/* 10% tints of every role, computed from the current theme's colour. */
+:root {
+  --c-accent-tint: color-mix(in srgb, var(--c-accent) 10%, transparent);
+  --c-user-tint: color-mix(in srgb, var(--c-user) 10%, transparent);
+  --c-report-tint: color-mix(in srgb, var(--c-report) 10%, transparent);
+  --c-ask-tint: color-mix(in srgb, var(--c-ask) 10%, transparent);
+  --c-ok-tint: color-mix(in srgb, var(--c-ok) 10%, transparent);
+  --c-warn-tint: color-mix(in srgb, var(--c-warn) 10%, transparent);
+  --c-err-tint: color-mix(in srgb, var(--c-err) 10%, transparent);
+  --c-grey-tint: color-mix(in srgb, var(--c-fg) 5%, transparent);
+  --c-fill: color-mix(in srgb, var(--c-fg) 8%, transparent);
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-panel: var(--c-panel);
+  --color-raised: var(--c-raised);
+  --color-hover: var(--c-hover);
+  --color-edge: var(--c-edge);
+  --color-edge-soft: var(--c-edge-soft);
+  --color-fg: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-faint: var(--c-faint);
+  --color-accent: var(--c-accent);
+  --color-on-accent: var(--c-on-accent);
+  --color-user: var(--c-user);
+  --color-report: var(--c-report);
+  --color-ask: var(--c-ask);
+  --color-ok: var(--c-ok);
+  --color-warn: var(--c-warn);
+  --color-err: var(--c-err);
+  --color-violet: var(--c-violet);
+  --color-code-bg: var(--c-code-bg);
+  --color-accent-tint: var(--c-accent-tint);
+  --color-user-tint: var(--c-user-tint);
+  --color-report-tint: var(--c-report-tint);
+  --color-ask-tint: var(--c-ask-tint);
+  --color-ok-tint: var(--c-ok-tint);
+  --color-warn-tint: var(--c-warn-tint);
+  --color-err-tint: var(--c-err-tint);
+  --color-grey-tint: var(--c-grey-tint);
+  --color-fill: var(--c-fill);
+  --font-sans: var(--font-overused-grotesk);
+  --font-mono: var(--font-plex-mono);
+  /* shadows: sm/md/lg from the spec plus the composer double shadow */
+  --shadow-hair: var(--sh-hair);
+  --shadow-card: var(--sh-card);
+  --shadow-pop: var(--sh-pop);
+  --shadow-composer: var(--sh-composer);
+  --shadow-lift: var(--sh-lift);
+  /* radii: 4 chips/inputs · 6 thread cards · 8 panels/tables · 12 composer · 16 canvas/pills */
+  --radius-chip: 4px;
+  --radius-card: 6px;
+  --radius-panel: 8px;
+  --radius-pop: 10px;
+  --radius-composer: 12px;
+  --radius-canvas: 16px;
+  /* the dense type ramp: 10 / 11 / 12 / 13 / 14 / 16 / 18 */
+  --text-10: 10px;
+  --text-10--line-height: 14px;
+  --text-11: 11px;
+  --text-11--line-height: 16px;
+  --text-12: 12px;
+  --text-12--line-height: 17px;
+  --text-13: 13px;
+  --text-13--line-height: 19px;
+  --text-14: 14px;
+  --text-14--line-height: 21px;
+  --text-16: 16px;
+  --text-16--line-height: 24px;
+  --text-18: 18px;
+  --text-18--line-height: 26px;
+  /* the app bar collapses its nav below this width */
+  --breakpoint-nav: 900px;
+  --breakpoint-phone: 700px;
+  --animate-shimmer: shimmer 2s linear infinite;
+  --animate-unread: unread-pulse 1.6s ease-in-out infinite;
+  --animate-wobble: wobble 1.4s ease-in-out infinite;
+  --animate-bounce-soft: bounce-soft 1.2s ease-in-out infinite;
+  --animate-fade-in: fade-in 600ms ease-out both;
+  --animate-fade-in-fast: fade-in 150ms ease-out both;
+  --animate-progress: progress 1.4s ease-in-out infinite;
+  --animate-spin-slow: spin 1.4s linear infinite;
+  --animate-step-in: step-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-card-in: card-in 480ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-breathe: breathe 1.8s ease-in-out infinite;
+  /* the motion system (see "motion system" below) */
+  --animate-rise-in: rise-in 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-scale-in: scale-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-dialog-in: dialog-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-slide-in-right: slide-in-right 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-view-in: view-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-page-in: page-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-toast-in: toast-in 360ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  --animate-toast-out: toast-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
+  --animate-icon-in: icon-in 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-float: float 5s ease-in-out infinite;
+  --animate-glow: glow-pulse 3.2s ease-in-out infinite;
+  --animate-ring: rotate-angle 2.4s linear infinite;
+  --animate-ping-soft: ping-soft 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-overused-grotesk), -apple-system, BlinkMacSystemFont,
+    "Segoe UI", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+/* ------------------------------------------------------------ scrollbars */
+/* Thin (6px) and revealed on hover: the thumb is transparent until the
+   scrolling element (or one of its descendants) is hovered. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+*:hover {
+  scrollbar-color: var(--c-scroll) transparent;
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 3px;
+}
+*:hover::-webkit-scrollbar-thumb {
+  background: var(--c-scroll);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* --------------------------------------------------------------- motion */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+@keyframes unread-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0.55;
+  }
+}
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes bounce-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-accent) 45%, transparent);
+  }
+  60% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--c-accent) 0%, transparent);
+  }
+}
+@keyframes trail-dots {
+  0% {
+    content: "";
+  }
+  33% {
+    content: ".";
+  }
+  66% {
+    content: "..";
+  }
+  100% {
+    content: "...";
+  }
+}
+
+/* The active thinking step: a soft accent wash sweeping across the row. */
+.step-active {
+  position: relative;
+  border-radius: 4px;
+}
+.step-active::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--c-accent) 9%, transparent) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 2s linear infinite;
+  pointer-events: none;
+}
+/* An animated ellipsis after the active label. */
+.trail-dots::after {
+  content: "";
+  display: inline-block;
+  width: 1.2em;
+  text-align: left;
+  animation: trail-dots 1.2s steps(1, end) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .step-active::before {
+    animation: none;
+    background: color-mix(in srgb, var(--c-accent) 8%, transparent);
+  }
+  .trail-dots::after {
+    content: "…";
+    animation: none;
+  }
+}
+
+@keyframes progress {
+  0% {
+    left: -40%;
+    width: 40%;
+  }
+  50% {
+    width: 60%;
+  }
+  100% {
+    left: 100%;
+    width: 40%;
+  }
+}
+
+/* The active thinking step: a left-to-right gradient sweep over the text. */
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--c-muted) 0%,
+    var(--c-muted) 35%,
+    var(--c-accent) 50%,
+    var(--c-muted) 65%,
+    var(--c-muted) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2s linear infinite;
+}
+
+/* Faint 16px graph paper for the landing page. */
+.graph-paper {
+  background-color: var(--c-bg);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--c-fg) 2.5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--c-fg) 2.5%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* 56px scroll-fade gradients at the top and bottom of the thread scroller. */
+.scroll-fade {
+  --fade-color: var(--c-bg);
+  position: relative;
+}
+.scroll-fade::before,
+.scroll-fade::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 56px;
+  pointer-events: none;
+  z-index: 2;
+}
+.scroll-fade::before {
+  top: 0;
+  background: linear-gradient(to bottom, var(--fade-color), transparent);
+}
+.scroll-fade::after {
+  bottom: 0;
+  background: linear-gradient(to top, var(--fade-color), transparent);
+}
+
+/* Hover-revealed actions: opacity 0 → 1 over 150ms. */
+.reveal {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.group:hover .reveal,
+.group:focus-within .reveal,
+.reveal:focus-visible {
+  opacity: 1;
+}
+
+/* Lift on hover: 1px for thread cards, 2px for landing cards. */
+.lift-1 {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+.lift-1:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--sh-card);
+}
+.lift-2 {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+.lift-2:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-lift);
+  border-color: color-mix(in srgb, var(--c-accent) 35%, var(--c-edge));
+}
+
+/* Clamp helpers used by thread cards. */
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------ markdown */
+/* Report / playbook / answer rendering. `.markdown` is the compact variant;
+   `.document` is the 816px report typography from §2.6. */
+.markdown {
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--c-fg);
+  overflow-wrap: break-word;
+}
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  font-weight: 600;
+  margin: 1.4em 0 0.6em;
+  line-height: 1.3;
+}
+.markdown h1 {
+  font-size: 1.4rem;
+  border-bottom: 1px solid var(--c-edge);
+  padding-bottom: 0.4em;
+}
+.markdown h2 {
+  font-size: 1.2rem;
+  border-bottom: 1px solid var(--c-edge-soft);
+  padding-bottom: 0.3em;
+}
+.markdown h3 {
+  font-size: 1.05rem;
+}
+.markdown h1:first-child,
+.markdown h2:first-child,
+.markdown p:first-child {
+  margin-top: 0;
+}
+.markdown p,
+.markdown ul,
+.markdown ol,
+.markdown table,
+.markdown blockquote {
+  margin: 0.7em 0;
+}
+.markdown ul {
+  list-style: disc;
+  padding-left: 1.5em;
+}
+.markdown ol {
+  list-style: decimal;
+  padding-left: 1.5em;
+}
+.markdown li {
+  margin: 0.25em 0;
+}
+.markdown a {
+  color: var(--c-accent);
+}
+.markdown a:hover {
+  text-decoration: underline;
+}
+.markdown code {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.85em;
+  background: var(--c-raised);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+}
+.markdown pre {
+  background: var(--c-code-bg);
+  border: 1px solid var(--c-edge);
+  border-radius: 8px;
+  padding: 0.9em 1em;
+  overflow-x: auto;
+  margin: 0.8em 0;
+}
+.markdown pre code {
+  background: none;
+  padding: 0;
+  font-size: 0.8rem;
+}
+.markdown blockquote {
+  border-left: 3px solid var(--c-edge);
+  padding-left: 1em;
+  color: var(--c-muted);
+}
+.markdown table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.markdown th,
+.markdown td {
+  border: 1px solid var(--c-edge);
+  padding: 0.35em 0.7em;
+  font-size: 0.82rem;
+}
+.markdown th {
+  background: var(--c-code-bg);
+  font-weight: 600;
+}
+.markdown hr {
+  border: none;
+  border-top: 1px solid var(--c-edge);
+  margin: 1.2em 0;
+}
+.markdown img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+/* Clean-document typography for reports (§2.6): 0.95rem / 1.7 */
+.document {
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.document h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.document h2 {
+  font-size: 1.4rem;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.document h3 {
+  font-size: 1.15rem;
+}
+.document blockquote {
+  border-left: 4px solid var(--c-edge);
+  background: var(--c-grey-tint);
+  padding: 0.5em 1em;
+  border-radius: 0 6px 6px 0;
+}
+.document pre code {
+  font-size: 0.85rem;
+}
+
+/* ---------------------------------------------------------- base polish */
+
+*,
+::before,
+::after {
+  border-color: var(--c-edge);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--c-accent) 26%, transparent);
+  color: var(--c-fg);
+}
+
+/* Visible keyboard focus everywhere, including elements without an explicit
+   focus-visible class. Pointer interaction never shows a ring. */
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* Skip link: off-screen until focused. */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  background: var(--c-panel);
+  color: var(--c-fg);
+  border: 1px solid var(--c-edge);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  box-shadow: var(--sh-pop);
+  transition: transform 0.15s ease;
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .shimmer-text {
+    animation: none;
+    color: var(--c-accent);
+    background: none;
+  }
+}
+
+/* Native form controls follow the theme (date pickers, selects, checkboxes). */
+/* In the base layer, so a size utility on the control itself (text-11 on a
+   button) still wins. Unlayered, this rule silently overrode every one. */
+@layer base {
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+}
+
+/* The wordmark: light weight with a little tracking. */
+.wordmark {
+  font-weight: 300;
+  letter-spacing: 0.03em;
+}
+
+/* Vega-embed drops an actions menu and its own padding; keep it quiet. */
+.vega-embed {
+  width: 100%;
+}
+.vega-embed summary {
+  display: none;
+}
+
+/* ---------------------------------------------------------- motion system */
+/*
+ * One easing family and three durations for every transition in the app:
+ *   --ease-out     entrances, hovers, layout changes
+ *   --ease-spring  playful pops (toast, theme icon)
+ *   --dur-fast / --dur-base / --dur-slow
+ * Entrances rise (translateY + blur), overlays scale from their anchor, the
+ * canvas slides in from the right, toasts spring in from the edge. Every
+ * animation is removed by the prefers-reduced-motion rule above.
+ */
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+}
+
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(18px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateX(28px) scale(0.96);
+  }
+}
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.12);
+  }
+}
+@keyframes rotate-angle {
+  to {
+    --angle: 360deg;
+  }
+}
+@keyframes ping-soft {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  80%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes aurora-a {
+  0% {
+    transform: translate(-10%, -6%) scale(1);
+  }
+  50% {
+    transform: translate(12%, 10%) scale(1.15);
+  }
+  100% {
+    transform: translate(-6%, 14%) scale(0.95);
+  }
+}
+@keyframes aurora-b {
+  0% {
+    transform: translate(8%, 10%) scale(1.05);
+  }
+  50% {
+    transform: translate(-14%, -8%) scale(0.9);
+  }
+  100% {
+    transform: translate(10%, -12%) scale(1.1);
+  }
+}
+@keyframes aurora-c {
+  0% {
+    transform: translate(0, 12%) scale(0.9);
+  }
+  50% {
+    transform: translate(-8%, -10%) scale(1.1);
+  }
+  100% {
+    transform: translate(12%, 4%) scale(1);
+  }
+}
+@keyframes skeleton-sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Staggered entrances: each child rises in 70ms after the previous one.
+   Set `--i` inline on the child, or rely on the first twelve nth-child rules. */
+.stagger > * {
+  animation: rise-in 560ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.stagger > :nth-child(1) { --i: 0; }
+.stagger > :nth-child(2) { --i: 1; }
+.stagger > :nth-child(3) { --i: 2; }
+.stagger > :nth-child(4) { --i: 3; }
+.stagger > :nth-child(5) { --i: 4; }
+.stagger > :nth-child(6) { --i: 5; }
+.stagger > :nth-child(7) { --i: 6; }
+.stagger > :nth-child(8) { --i: 7; }
+.stagger > :nth-child(9) { --i: 8; }
+.stagger > :nth-child(10) { --i: 9; }
+.stagger > :nth-child(11) { --i: 10; }
+.stagger > :nth-child(12) { --i: 11; }
+
+/* Scroll-triggered reveal (components/ui/motion.tsx adds .in-view). */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    transform var(--dur-slow) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-up.in-view {
+  opacity: 1;
+  transform: none;
+}
+
+/* Aurora: three slow-drifting, heavily blurred colour fields behind the hero,
+   faded out towards the edges so the graph paper stays visible. */
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 75%);
+}
+.aurora > span {
+  position: absolute;
+  width: 46vw;
+  height: 46vw;
+  min-width: 420px;
+  min-height: 420px;
+  max-width: 760px;
+  max-height: 760px;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.5;
+  will-change: transform;
+}
+.aurora > span:nth-child(1) {
+  left: 18%;
+  top: 4%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c-accent) 55%, transparent), transparent 72%);
+  animation: aurora-a 26s ease-in-out infinite alternate;
+}
+.aurora > span:nth-child(2) {
+  right: 14%;
+  top: 14%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c-report) 50%, transparent), transparent 72%);
+  animation: aurora-b 32s ease-in-out infinite alternate;
+}
+.aurora > span:nth-child(3) {
+  left: 38%;
+  bottom: -6%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c-user) 32%, transparent), transparent 72%);
+  animation: aurora-c 38s ease-in-out infinite alternate;
+}
+:root[data-theme="dark"] .aurora > span {
+  opacity: 0.6;
+  filter: blur(80px);
+}
+
+/* The hero mark sits on a soft breathing halo. */
+.hero-mark {
+  position: relative;
+  display: inline-flex;
+}
+.hero-mark::before {
+  content: "";
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c-accent) 38%, transparent), transparent 75%);
+  filter: blur(6px);
+  animation: glow-pulse 3.2s ease-in-out infinite;
+  z-index: -1;
+}
+
+/* A blinking caret for the typewriter placeholder. */
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: currentColor;
+  animation: caret-blink 1s steps(1, end) infinite;
+}
+
+/* App-bar nav: a 2px accent underline that grows from the centre. */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--c-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out);
+  opacity: 0;
+}
+.nav-link:hover::after {
+  transform: scaleX(1);
+  opacity: 0.35;
+}
+.nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* The 2px activity line under the app bar while any turn runs. */
+.busy-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c-accent) 12%, transparent);
+}
+.busy-bar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--c-accent), transparent);
+  animation: progress 1.6s ease-in-out infinite;
+}
+
+/* A rotating conic border around the composer while swarn works. */
+.working-ring {
+  position: relative;
+  isolation: isolate;
+}
+.working-ring::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 13px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0turn,
+    transparent 0.55turn,
+    color-mix(in srgb, var(--c-accent) 70%, transparent) 0.78turn,
+    var(--c-accent) 0.86turn,
+    transparent 1turn
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: rotate-angle 2.4s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* The composer's focus halo: ring + a soft accent shadow underneath. */
+.focus-glow {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--c-accent) 14%, transparent),
+    0 12px 32px -12px color-mix(in srgb, var(--c-accent) 45%, transparent),
+    var(--sh-composer);
+}
+
+/* Press feedback for buttons. */
+.press {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.press:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Shimmering skeletons instead of a flat pulse. */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--c-raised) 0%,
+    var(--c-raised) 35%,
+    color-mix(in srgb, var(--c-fg) 7%, var(--c-raised)) 50%,
+    var(--c-raised) 65%,
+    var(--c-raised) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.6s linear infinite;
+}
+
+/* Theme switch: colours cross-fade for a moment (lib/theme.ts adds the class). */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching ::before,
+html.theme-switching ::after {
+  transition:
+    background-color 320ms ease,
+    border-color 320ms ease,
+    color 320ms ease,
+    fill 320ms ease,
+    box-shadow 320ms ease !important;
+}
+
+/* Arrow that slides in on hover (example cards, links). */
+.slide-arrow {
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+.group:hover .slide-arrow,
+.group:focus-visible .slide-arrow {
+  opacity: 1;
+  transform: none;
+}
+
+/* Media inside cards zooms gently on hover. */
+.zoom-media {
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.group:hover .zoom-media {
+  transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-up {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .aurora > span,
+  .hero-mark::before,
+  .working-ring::before,
+  .busy-bar::before,
+  .skeleton,
+  .caret::after {
+    animation: none;
+  }
+  .stagger > * {
+    animation: none;
+  }
+}
+
+/* Toast auto-dismiss meter. */
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------------------------------------------------------------- team UI */
+/* Markdown in answers and hand-offs: tabular figures in tables, right-aligned
+   numeric columns keep their alignment, code blocks are drawn by <CodeBlock>. */
+.team-md table {
+  font-variant-numeric: tabular-nums;
+  border-radius: 8px;
+}
+.team-md th {
+  white-space: nowrap;
+}
+/* The answer is the hero of a finished turn: one step up from the compact ramp. */
+.team-answer {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+.team-answer h1,
+.team-answer h2 {
+  font-size: 1.125rem;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.team-answer h3 {
+  font-size: 0.9375rem;
+}
+/* A step completing: the tick draws itself once. */
+.mark-draw {
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+  animation: mark-draw 200ms ease-out forwards;
+}
+@keyframes mark-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Thinking and agent text in the step list: squeezed to a few lines, fading
+   out where it is cut, until the person opens it. */
+.think-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.said-clamp {
+  max-height: 7.5rem;
+  overflow: hidden;
+}
+.think-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+/* A new line in the chat stream grows from nothing to its height, fading in,
+   so what is below it is pushed down smoothly instead of jumping. */
+.stream-in {
+  display: grid;
+  animation: stream-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes stream-in {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: none;
+  }
+}
